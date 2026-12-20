@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: shipment_tracker_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: shipment_tracker
+    ports:
+      # Host 55432 avoids clashing with local/other Postgres (5432/5433)
+      - "55432:5432"
+    volumes:
+      - shipment_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d shipment_tracker"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  shipment_pg_data:
